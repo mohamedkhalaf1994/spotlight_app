@@ -1,18 +1,32 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Stack } from "expo-router";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import ClerkAndConvexProvider from "../../providers/ClerkAndConvexProvider";
+import { tokenCache } from "../../cache";
+import InitialLayout from "../../components/InitialLayout";
+export default function RootLayout() {
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+  const clerkPublishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
+  // شرط امان للتاكد من وجود المفتاح او اظهار رسالة خطا
+  if(!clerkPublishableKey){
+    throw new Error(
+      "Missng PublishableKey. please set EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY in your .env"
+    );
+  }
+  return( 
 
-SplashScreen.preventAutoHideAsync();
+    <ClerkAndConvexProvider>
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
-  );
+
+     {/* استخدمناها للحفاظ على المنطقه الامنه للابتعاد عن الكاميرا الاماميه وشريط الوقت والتاريخ والبطاريه */}
+    <SafeAreaProvider>
+      {/*بتعمل مساحات تلقائيه بين المحتوى وبين ادوات الجهاز  */}
+  <SafeAreaView style={{flex: 1, backgroundColor: "#ccc"}}>
+      {/*نظام التنقل الأساسي. تخفي شريط العنوان الافتراضي في كل الشاشات للتحكم الكامل في التصميم */}
+  <InitialLayout/>
+    
+  </SafeAreaView>
+    </SafeAreaProvider>
+    </ClerkAndConvexProvider>
+    
+  )
 }
